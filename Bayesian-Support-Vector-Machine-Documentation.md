@@ -17,6 +17,8 @@ Then create a `BSVM` object that will contain both the data and the parameters :
 ```
 BSVMModel = BSVM(X_training,y_training;args)
 ```
+Where `X_training` is a `Array{Float64,2}` object of dimensions (#Samples,#Features) and `y_training` is a label vector of {-1,1}
+
 Finally run the training with : 
 ```
 BSVMModel.Train()
