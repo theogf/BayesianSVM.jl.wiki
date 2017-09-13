@@ -17,6 +17,10 @@ Then create a `BSVM` object that will contain both the data and the parameters :
 ```
 BSVMModel = BSVM(X_training,y_training;args)
 ```
+Finally run the training with : 
+```
+BSVMModel.Train()
+```
 
 
 
@@ -33,6 +37,38 @@ One can personalize the model with the dictionnary `args` :
 * `nEpochs::Int64` Set the maximum number of iterations. _default:2000_
 * `ε::Float64` Set the convergence criteria (ELBO(t-1)-ELBO(t))/(ELBO(t-1)) < ε . _default:1e-5_
 * `smoothingWindow::Int64` When using the stochastic version, convergence can be hard to reach, the ELBO is then averages over the past `smoothingWindow` to be smoothed and remove the noise effect. (will be improved in the future) _default:10_
+#### HyperParameter, Kernel and Inducing Points Options
+* `γ::Float64` Sets the noise level (for both linear and non-linear case), γ has to be positive. _default:1e-3_
+* `kernels::Array{Kernel,1}` Kernel function using a personal implementation of the kernels, will be changed for a more general form in the future. (if no kernel is given, a rbf kernel of lengthscale 1 will be set) _default:0_
+* `autotuningfrequency::Int64` set the number of iterations between each hyperparameter optimizations. _default:10_
+* `τ_Θ::Int64, κ_Θ::Float64` Determine the learning rate of the hyperparameter gradient updates : (1+τ_Θ)^-(κ_Θ). _default:100,1.0_
+* `m::Int64` Number of inducing points, will be corrected if not set correctly. _default:0_
+#### Stochasticity options (only valid if `Stochastic==true`)
+* `batchSize::Int64` Size of the minibatches used to update the model. _default:-1_
+* `τ_s::Int64, κ_s::Float64` If the adaptive learning rate is not enabled, the learning rate is set as (1+τ_s)^-(κ_s). _default:100,1.0_
+#### Debugging and visualizations options
+* `β_init::Array{Float64,1}` Initialization of the mean of the variational distribution. _default:[0]_
+* `VerboseLevel::Int64` Level of message display from 0 to 3. Default is 0 and will not display anything. _default:0_
+* `Storing::Bool` Enable the storage of informations during the training for future debugging and visualizations. _default:false_
+* `StoringFrequency::Int64` Set the number of iterations between every save of the data. _default:1_
+
 ### Obtain Predictions
 
+Once the model has been trained, one can simply make predictions on data of the same dimension by doing
+```
+y_predict = BSVMModel.Predict(X_test)
+```
+Not that to get the actual label one needs to take the sign of this prediction `sign(y_predict)`
+To get the probability estimation of `y_predict==1` :
+```
+y_prob = BSVMModel.PredictProba(X_test)
+```
+Which will give a vector of values between 0 and 1
+
 ### Plot Training Evolution
+
+If the option `Storing` has been enabled, it is possible to visualize the evolution of the ELBO and the parameters with
+```
+BSVMModel.Plotting(;s::String)
+```
+Where `s` is the option wanted to plot, among : "All", "dELBO" for ELBO derivatives, "Mu" for the norm of the mean, "Autotuning" for the evolution of the hyperparameters , and "ELBO" for the evolution of the ELBO
